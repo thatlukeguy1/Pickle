@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickle's desk</title>
+<meta name="claude:search" content="A virtual pet: a small green dinosaur robot called Pickle living on a pretend desk. It gets tired, bored and lonely, decides for itself what to do, forms opinions about things and keeps a diary. Pat it, call it, throw it a ball, put new things on the desk, talk to it and tune its character. Coral wall, wooden desk, deep green controls.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#14332a;--panel:#1d4437;--line:#2f5f4e;--ink:#fdf6e6;--soft:#b9d3c4;--sun:#ffd84d;--skin:#8fd08a;--coral:#ff9d57}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:22px;font-weight:600;margin-bottom:12px}
+p{margin:0}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:0}
+button{background:var(--panel);font-weight:700;padding:8px 16px;cursor:pointer}
+button:hover{background:var(--line)}button:active{transform:translateY(1px)}
+button.main{background:var(--sun);color:#2a2106}button.main:hover{background:#ffe57f}
+button[aria-pressed=true]{background:var(--skin);color:#10291f}
+input[type=text]{background:#0f2820;border:2px solid var(--line);padding:8px 14px;font-size:16px;width:100%}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1080px;margin:auto;padding:18px max(16px,3vw) 48px;display:grid;gap:26px}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;background:#f08a5d;height:min(60vh,76vw,620px);min-height:290px}
+#desk{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#name{position:absolute;left:max(16px,3vw);top:12px;color:#3a1609}
+#name h1{font-size:clamp(32px,5vw,46px);font-weight:800}
+#name p{font-weight:700}
+</style>
+<div id="stage">
+  <canvas id="desk" aria-label="Pickle on its desk. Tap Pickle to pat it, or drag the things around it."></canvas>
+  <div id="name"><h1>Pickle</h1><p id="clock"></p></div>
+</div>
+<main>
+<style>
+#now{display:grid;grid-template-columns:clamp(116px,24vw,190px) minmax(0,1fr);gap:18px;align-items:center}
+#screen{width:100%;display:block;border-radius:18px;border:7px solid var(--skin);background:#0b1510}
+#why{font:600 clamp(20px,3.4vw,30px)/1.15 "Baloo 2",system-ui,sans-serif}
+#said{margin-top:8px;color:var(--sun);font-weight:700;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+form{display:flex;gap:10px}form button{flex:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 40px}
+label.f{display:block;font-weight:700;margin-bottom:6px}
+.note{color:var(--soft);font-size:14px;margin-top:6px}
+</style>
+<section id="now" aria-label="What Pickle is doing">
+  <canvas id="screen" width="320" height="240" aria-label="Pickle's face"></canvas>
+  <div><p id="why"></p><p id="said" aria-live="polite"></p></div>
+</section>
+<div>
+<div class="row" id="doings">
+  <button class="main" id="call">Call Pickle</button>
+  <button id="biscuit">Give a biscuit</button>
+  <button id="ball">Roll the ball</button>
+  <button id="clap">Clap loudly</button>
+  <button id="light" aria-pressed="false">Light off</button>
+  <button id="sound" aria-pressed="false">Sound on</button>
+</div>
+<p class="note">Tap Pickle to pat it. Drag Pickle, or anything on the desk, to move it.</p>
+</div>
+<div class="two">
+  <div>
+    <label class="f" for="words">Ask Pickle something</label>
+    <form id="talk"><input type="text" id="words" maxlength="300" autocomplete="off" placeholder="What do you think of the plant?"><button class="main">Ask</button></form>
+    <p class="note" id="talkNote">Answers come from Claude and count towards your own Claude usage.</p>
+  </div>
+  <div>
+    <label class="f" for="thing">Put something new on the desk</label>
+    <form id="put"><input type="text" id="thing" maxlength="24" autocomplete="off" placeholder="toy frog"><button>Put down</button></form>
+    <p class="note" id="putNote">Pickle makes up its own mind about it.</p>
+  </div>
+</div>
+<style>
+.bar{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;min-height:36px}
+.bar i{display:block;height:16px;border-radius:9px;background:#0f2820;overflow:hidden}
+.bar b{display:block;height:100%;border-radius:9px;background:var(--coral);width:0}
+.trait{display:grid;grid-template-columns:96px minmax(0,1fr) 84px;gap:10px;align-items:center}
+.trait span:last-child{text-align:right}
+input[type=range]{width:100%;accent-color:var(--sun);min-height:44px}
+ul{list-style:none;margin:0;padding:0}
+#likes li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+#likes li span:last-child{color:var(--soft);text-align:right}
+#diary li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+#diary li span:first-child{color:var(--soft)}
+</style>
+<div class="two">
+  <section><h2>What it needs</h2><div id="needs"></div></section>
+  <section><h2>Its nature</h2><div id="nature"></div><p class="note">This drifts by itself, depending on how you treat it. You can nudge it too.</p></section>
+  <section><h2>What it thinks of things</h2><ul id="likes"></ul></section>
+  <section><h2>Its diary</h2><ul id="diary"></ul></section>
+</div>
+<section>
+  <h2>Time</h2>
+  <div class="row"><button id="quick" aria-pressed="true">A day in 12 minutes</button><button id="real" aria-pressed="false">Real time</button><button id="again">Hatch a new Pickle</button></div>
+  <p class="note" id="againNote">Pickle remembers its life in this browser only.</p>
+</section>
+</main>
+<script type="module" src="desk/page.js"></script>
+</body>
+</html>
