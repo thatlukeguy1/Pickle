@@ -1,0 +1,21 @@
+partdown 2
+part "2.4 inch screen" {
+  use body = part("body.part")
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#14181f"
+  mass 24 g
+  bought
+  designation "Waveshare 2.4inch LCD Module, 320 x 240, ILI9341, SPI"
+  sketch glass_plan on xz(body.front - 3.1) { glass = rect(60.8, 43, center: [0, body.screen_z], corner: 0.5) }
+  glass = extrude(glass_plan, 3)
+  sketch board_plan on xz(body.front - 4.6) { board = rect(70.5, 43.3, center: [0, body.screen_z], corner: 2) - repeat(circle(d: 3), at: grid(center: [0, body.screen_z], count: [2, 2], step: [65.5, 38.3])) }
+  board = extrude(board_plan, 1.6)
+  color glass.end "#05070c"
+  color board.start "#2f5f9e"
+  color board.sides "#2f5f9e"
+  // rough: the cable socket's size and place are guesses
+  sketch socket_plan on xz(body.front - 4.5) { socket = rect(6, 20, center: [27, body.screen_z]) }
+  socket = extrude(socket_plan, 5.9, down: true)
+  color socket.sides "#f4f1ea"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

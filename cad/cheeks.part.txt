@@ -1,0 +1,13 @@
+partdown 2
+part "Cheeks on the screen" {
+  material "Light" (density: 0.001 g/mm3)
+  color "#ff8fa3"
+  mass 0.01 g
+  bought
+  designation ""
+  param h: length = 36.7 in 30..50 "Height of the picture"
+  // Blushing cheeks
+  sketch cheek_plan on xz { cheeks = repeat(slot(from: [-0.035 * h, 0], to: [0.035 * h, 0], width: 0.085 * h), at: [[-0.52 * h, -0.32 * h], [0.52 * h, -0.32 * h]]) }
+  cheeks = extrude(cheek_plan, 0.3)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

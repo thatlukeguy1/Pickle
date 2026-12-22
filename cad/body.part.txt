@@ -1,0 +1,77 @@
+partdown 2
+// The whole outside shape. The front and rear shells are cut from it.
+part "Body shape" {
+  material "PLA"
+  color "#8fd08a"
+  made by print(walls: 3, infill: 15, supports: true)
+  or made by print(process: "SLS"), material "PA12"
+  param width: length = 98 in 98..104 "Width"
+  param depth: length = 86 in 86..94 "Length"
+  param front: length = 42 "Front of the body from the middle"
+  param top_z: length = 92 in 92..100 "Height without spines"
+  param base_z: length = 11 "Where the floor plate meets it"
+  param axle_y: length = -8 "Axle, front to back"
+  param axle_z: length = 21 "Axle height"
+  param screen_z: length = 43 "Middle of the screen"
+  param lens_z: length = 73 "Camera height"
+  // Gumdrop outline from the front: a big round baby dinosaur, low to the ground
+  sketch front_plan on xz(front) { outline = rect(width, top_z + 4, center: [0, (top_z - 4) / 2], corner: [20, 20, 40, 40]) }
+  body = extrude(front_plan, depth, down: true)
+  // Round to the back, softly edged at the front
+  soft_front = fillet(edges(body.start, body.sides), 11)
+  round_back = fillet(edges(body.end, body.sides), 24)
+  flat_foot = cut(below: xy(base_z))
+  // why: the wheels sit inside the body, so the robot is no wider than its shell
+  sketch right_plan on yz(width / 2 + 5) { arch = circle(d: 47, center: [axle_y, axle_z]) }
+  right_well = cut(right_plan, depth: 16)
+  left_well = mirror(right_well, across: yz)
+  hollow = shell(open: flat_foot.floor, wall: 2.2)
+  // Brow that shades the face, like a baby dinosaur's
+  sketch brow_plan on xz(front - 3.5) {
+    crown = rect(width - 7, top_z - 3.5, center: [0, (top_z - 3.5) / 2], corner: [20, 20, 36.5, 36.5])
+    // Thickest over the eyes, thinning to nothing at the sides
+    brow = (crown - circle(d: 146.8, center: [0, 82.6 - 73.4])) & rect(75, 40, center: [0, 88])
+  }
+  brow = extrude(brow_plan, 9)
+  soft_brow = fillet(edges(brow.end, brow.sides), 2.6)
+  // Tiny arms, one on each side
+  sketch arm_plan on yz(width / 2 - 1) { arm = slot(from: [-13, 54], to: [-26, 50], width: 9.5) + slot(from: [-26, 50], to: [-30.5, 53.5], width: 6) + slot(from: [-26, 50], to: [-31, 47.5], width: 6) }
+  right_arm = extrude(arm_plan, 5.5)
+  soft_arm = fillet(edges(right_arm.end, right_arm.sides), 2.2)
+  left_arm = mirror(right_arm, across: yz)
+  soft_left_arm = fillet(edges(left_arm.end, left_arm.sides), 2.2)
+  // Shallow seats for the row of back spines
+  sketch top_seats on xy(top_z) { seats = rect(9.4, 26.4, center: [0, -14]) + rect(9.4, 16.4, center: [0, 8.6]) }
+  top_seat = cut(top_seats, depth: 1.5)
+  frame spine_3 = place(origin: [0, 20 + 24 * sin(24 deg), top_z - 24 + 24 * cos(24 deg)], z: [0, sin(24 deg), cos(24 deg)], x: [1, 0, 0])
+  frame spine_4 = place(origin: [0, 20 + 24 * sin(52 deg), top_z - 24 + 24 * cos(52 deg)], z: [0, sin(52 deg), cos(52 deg)], x: [1, 0, 0])
+  sketch seat_3 on spine_3 { seat = rect(9.4, 10.4) }
+  third_seat = cut(seat_3, depth: 1.5)
+  sketch seat_4 on spine_4 { seat = rect(9.4, 8.4) }
+  fourth_seat = cut(seat_4, depth: 1.5)
+  // Windows for the screen and camera, hidden behind the face lens
+  sketch window_plan on xz(front) {
+    window = rect(61.2, 44, center: [0, screen_z], corner: 1)
+    lens = circle(d: 11, center: [0, lens_z])
+    // Holes for the posts of the face lens, and a tiny one for the microphone
+    lens_posts = repeat(circle(d: 4.5), at: grid(center: [0, screen_z], count: [2, 2], step: [65.5, 38.3]))
+    mic = circle(d: 1.6, center: [21, 73.3])
+  }
+  windows = cut(window_plan, depth: 4)
+  // Speaker holes in the shape of a heart
+  sketch heart_plan on xz(front - depth) {
+    heart = path([0, 39.5], spline([[12, 50.5], [15.5, 58], [8.5, 65], [0, 59.5]]), spline([[-8.5, 65], [-15.5, 58], [-12, 50.5], [0, 39.5]]))
+    dots = repeat(circle(d: 1.9), at: spread(heart, step: 3.1, margin: 1, stagger: true, center: [0, 53]))
+    grille = dots & heart
+  }
+  heart_grille = cut(heart_plan, depth: 8, both: true)
+  // Charging port and the tail button's switch
+  sketch back_plan on xz(front - depth) { ports = rect(12, 7.5, center: [0, 17.4], corner: 2.5) + circle(d: 5.4, center: [0, 30]) }
+  back_ports = cut(back_plan, depth: 8, both: true)
+  // why: open downward, so the motors go in from below with the floor
+  sketch shaft_plan on yz { shafts = slot(from: [axle_y, axle_z], to: [axle_y, 0], width: 5.5) }
+  shaft_slots = cut(shaft_plan)
+  frame left_axle = place(origin: [-width / 2 + 11, axle_y, axle_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame right_axle = place(origin: [width / 2 - 11, axle_y, axle_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

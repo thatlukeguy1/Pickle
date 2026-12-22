@@ -1,0 +1,14 @@
+partdown 2
+part "Microphone" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#5a3f86"
+  mass 0.8 g
+  bought
+  designation "INMP441 I2S microphone board, round, 14 mm"
+  // Sound hole faces the front
+  sketch plan on xz { board = circle(d: 14) }
+  board = extrude(plan, 1.2, down: true)
+  sketch chip_plan on board.end { chip = rect(4.7, 3.8) }
+  chip = extrude(chip_plan, 1)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

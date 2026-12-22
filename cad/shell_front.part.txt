@@ -1,0 +1,45 @@
+partdown 2
+part "Front shell" {
+  use body = part("body.part")
+  material "PLA"
+  color "#8fd08a"
+  made by print(walls: 3, infill: 15, supports: true)
+  or made by print(process: "SLS"), material "PA12"
+  param seam_y: length = 18.5 "Where the two shells meet"
+  shape = import("body.part")
+  sketch rear_side on xz(-seam_y) { all = rect(200, 300) }
+  front_half = cut(rear_side, depth: 100)
+  // Step inside the rim, for the rear shell's lip
+  sketch step_plan on xz(-seam_y) {
+    outside = rect(body.width - 2.1, body.top_z + 4 - 2.1, center: [0, (body.top_z - 4) / 2], corner: [18.95, 18.95, 38.95, 38.95])
+    within = rect(body.width - 6, body.top_z + 4 - 6, center: [0, (body.top_z - 4) / 2], corner: [17, 17, 37, 37])
+    ring = outside - within
+  }
+  step = cut(step_plan, depth: 3.8, both: true)
+  // Bosses for the floor screws
+  sketch foot_plan on xy(body.base_z) { feet = repeat(rect(8, 11, corner: 1), at: [[-21.5, -35.5], [21.5, -35.5]]) }
+  feet = extrude(foot_plan, 10)
+  foot_pilots = hole(feet.start, at: [[-21.5, 34.5], [21.5, 34.5]], d: 2.1, depth: 8)
+  // Tongues that reach inside the rear shell, for the two side screws
+  sketch tongue_plan on xz(-10.5) { tongues = repeat(rect(6, 10, corner: 1), at: [[-43, 41.5], [43, 41.5]]) }
+  tongues = extrude(tongue_plan, 14.5, down: true)
+  sketch root_plan on xz(-10.5) { roots = repeat(rect(6, 10), at: [[-45, 41.5], [45, 41.5]]) }
+  roots = extrude(root_plan, 6, down: true)
+  frame right_side = place(origin: [46, 21.8, 41.5], z: [1, 0, 0])
+  right_pilot = hole(right_side, at: [0, 0], d: 2.1, depth: 5.6)
+  frame left_side = place(origin: [-46, 21.8, 41.5], z: [-1, 0, 0])
+  left_pilot = hole(left_side, at: [0, 0], d: 2.1, depth: 5.6)
+  // Bosses for the camera, matched to its four holes
+  sketch camera_plan on xz(body.front - 1.6) { bosses = repeat(circle(d: 4.5), at: grid(center: [0, body.lens_z + 1.25], count: [2, 2], step: [21, 12.5])) }
+  camera_bosses = extrude(camera_plan, 5.1, down: true)
+  camera_pilots = hole(camera_bosses.end, at: [[-10.5, body.lens_z - 5], [10.5, body.lens_z - 5], [-10.5, body.lens_z + 7.5], [10.5, body.lens_z + 7.5]], d: 1.6, depth: 4.5)
+  // Cup for the round microphone board, over its tiny sound hole
+  sketch cup_plan on xz(body.front - 1.8) { cup = circle(d: 17, center: [21, 73.3]) - circle(d: 1.6, center: [21, 73.3]) }
+  cup = extrude(cup_plan, 3.4, down: true)
+  sketch mic_plan on xz(body.front - 2.8) { mic = circle(d: 14.4, center: [21, 73.3]) }
+  mic_seat = cut(mic_plan, depth: 10)
+  frame left_axle = place(origin: [-body.width / 2 + 9.8, body.axle_y, body.axle_z], z: [-1, 0, 0], x: [0, 0, 1])
+  frame right_axle = place(origin: [body.width / 2 - 9.8, body.axle_y, body.axle_z], z: [1, 0, 0], x: [0, 0, 1])
+  frame print_bed = place(origin: [0, 0, body.base_z], z: [0, 0, -1], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

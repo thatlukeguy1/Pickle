@@ -1,0 +1,14 @@
+partdown 2
+part "Motor driver" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#2b3f8c"
+  mass 1.5 g
+  bought
+  designation "Adafruit DRV8833 breakout"
+  sketch plan on xy { board = rect(25.4, 17.78, center: [12.7, 8.89], corner: 1.5) - repeat(circle(d: 2.5), at: [[2.54, 15.24], [22.86, 15.24]]) }
+  board = extrude(plan, 1.6)
+  sketch chip_plan on board.top { chip = rect(6, 5, center: [12, 9]) }
+  chip = extrude(chip_plan, 1.2)
+  color chip.end "#30343b"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

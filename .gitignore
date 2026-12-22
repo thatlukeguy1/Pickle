@@ -1,0 +1,33 @@
+node_modules/
+.venv/
+__pycache__/
+.env
+.DS_Store
+reminders.json
+memories.json
+greeted.json
+/expressions.json
+expressions.backup.json
+
+# Pi body
+pi/.venv/
+pi/bolt.env
+password.json
+api.key
+session.secret
+/personality.json
+personality.backup.json
+pi/bolt-ca.crt
+
+# trained wake word models live on the Pi, not in git
+pi/*.onnx
+pi/*.tflite
+
+# downloaded face-recognition models (about 39 MB; fetched on first use)
+pi/models/
+docs/frame/render-scene.json
+docs/frame/render-face.png
+docs/frame/node_modules/
+
+# printed body: whole-robot copies of the parts, only for the picture
+docs/print/stl/_world_*.stl

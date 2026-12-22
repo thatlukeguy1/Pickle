@@ -1,0 +1,12 @@
+partdown 2
+part "Motor shaft" {
+  material "Steel"
+  color "#d5d8dc"
+  mass 0.5 g
+  bought
+  // Part of the motor, drawn apart so it can turn with the wheel
+  designation ""
+  sketch plan on xy { shaft = circle(d: 3) & rect(4, 4, center: [-1, 0]) }
+  shaft = extrude(plan, 9)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

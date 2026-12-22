@@ -1,0 +1,58 @@
+# Pickle's brain. Start it from this folder with:   docker compose up -d --build
+# LESSON: "name: pickle" gives it its own network and saved folders, so Riley's are never touched.
+# Never use "docker compose down -v": the -v would delete Pickle's memories.
+name: pickle
+
+services:
+  https:
+    image: caddy:2.11
+    container_name: pickle-https
+    restart: unless-stopped
+    environment:
+      BOLT_ADDRESS: ${BOLT_ADDRESS:?set BOLT_ADDRESS in .env}
+    ports:
+      - "${PICKLE_PORT:-8771}:443"   # Riley is on 8770, Pickle on 8771
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - pickle
+
+  pickle:
+    build: .
+    container_name: pickle
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: ${TZ:-Europe/London}
+      PORT: 8770
+      BOLT_HTTPS: "1"
+      ROBOT_COOKIE: pickle_session   # so logging in here doesn't log you out of Riley
+      CA_CERT_PATH: /caddy/caddy/pki/authorities/local/root.crt
+      WHISPER_HOST: host.docker.internal   # shares Riley's ears: they only turn speech into words
+      WHISPER_PORT: "10300"
+      PIPER_HOST: piper                    # but has its own voice
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - piper
+    volumes:
+      - robot-data:/data
+      - caddy-data:/caddy:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://localhost:' + os.environ['PORT'] + '/health')"]
+      interval: 60s
+      timeout: 5s
+
+  piper:
+    image: rhasspy/wyoming-piper
+    container_name: pickle-piper
+    restart: unless-stopped
+    command: --voice ${PIPER_VOICE:-en_GB-alba-medium}
+    volumes:
+      - piper-data:/data
+
+volumes:
+  caddy-data:
+  robot-data:
+  piper-data:

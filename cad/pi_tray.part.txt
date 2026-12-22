@@ -1,0 +1,21 @@
+partdown 2
+part "Pi tray" {
+  material "PLA"
+  color "#fbf1e2"
+  made by print(walls: 3, infill: 25)
+  or made by print, material "PETG"
+  let posts = [[-30, -25], [30, -25], [-30, 13], [30, 13]]
+  let screws = [[-29, -18], [29, -18], [-29, 5], [29, 5]]
+  // Tray with a wide opening for wires
+  sketch plan on xy { tray = rect(68, 46, center: [0, -5.8], corner: 4) - rect(48, 13, center: [0, -6.5], corner: 3) - repeat(rect(38, 5, corner: 2), at: [[0, 12.3]]) }
+  tray = extrude(plan, 2)
+  // Spacers that hold up the battery shelf
+  sketch spacer_plan on tray.top { spacers = repeat(circle(d: 6.4), at: posts) }
+  spacers = extrude(spacer_plan, 13.5)
+  // Standoffs for the Pi
+  sketch standoff_plan on tray.top { standoffs = repeat(circle(d: 5), at: screws) }
+  standoffs = extrude(standoff_plan, 3)
+  long_screws = hole(spacers.end, at: posts, d: 3.3)
+  pi_pilots = hole(standoffs.end, at: screws, d: 2.1, depth: 4.4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

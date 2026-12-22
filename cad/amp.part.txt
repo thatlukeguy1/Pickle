@@ -1,0 +1,14 @@
+partdown 2
+part "Speaker amplifier" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#2b3f8c"
+  mass 1.2 g
+  bought
+  designation "Adafruit MAX98357A I2S amplifier"
+  sketch plan on xy { board = rect(17.78, 19.05, center: [8.89, 9.525], corner: 1.5) - repeat(circle(d: 2.5), at: [[2.54, 16.51], [15.24, 16.51]]) }
+  board = extrude(plan, 1.6)
+  sketch chip_plan on board.top { chip = rect(4, 4, center: [9, 7]) }
+  chip = extrude(chip_plan, 1)
+  color chip.end "#30343b"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

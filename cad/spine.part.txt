@@ -1,0 +1,15 @@
+partdown 2
+part "Back spine" {
+  material "PLA"
+  color "#ff9d57"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  param base: length = 26 in 6..40 "Length along the back"
+  param tall: length = 19 in 4..30 "Height above the back"
+  let h = base / 2
+  // Rounded spine that leans back, glued into its seat. Prints flat on its side
+sketch side_plan on yz(-4.5) { leaf = path([-h, -1.4], line([h, -1.4]), line([h, 0]), spline([[h * 0.86, tall * 0.4], [h * 0.84, tall * 0.8]]), arc([h * 0.2, tall * 0.9], through: [h * 0.56, tall]), spline([[-h * 0.55, tall * 0.55], [-h, 0]]), line([-h, -1.4])) }
+  leaf = extrude(side_plan, 9)
+  frame print_bed = place(origin: [-4.5, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

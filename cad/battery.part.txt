@@ -1,0 +1,18 @@
+partdown 2
+part "Battery in its holder" {
+  material "Battery" (density: 0.0025 g/mm3)
+  color "#30343b"
+  mass 58 g
+  bought
+  designation "Protected 18650 cell, button top, in a single holder with leads and an inline fuse"
+  // rough: a common holder, 77 x 21 x 19 mm with the cell in
+  sketch tray_plan on xy { tray = rect(77, 21, corner: 1) }
+  tray = extrude(tray_plan, 13)
+  sketch bay_plan on xy(20) { bay = rect(72, 19) }
+  bay = cut(bay_plan, depth: 18.5)
+  sketch cell_plan on yz(-34.8) { cell = circle(d: 18.4, center: [0, 9.7]) }
+  cell = extrude(cell_plan, 69.6)
+  color cell.sides "#4f9bd9"
+  color cell.end "#c9ccd1"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

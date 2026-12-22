@@ -1,0 +1,12 @@
+partdown 2
+part "Small screw" {
+  material "Steel"
+  color "#8d939c"
+  bought
+  param length: length = 6 "Length"
+  designation "M2.5 x {length} pan head self-tapping screw"
+  // Origin under the head, thread along -Z
+  sketch half on xz { half = polygon([[0, 1.6], [2.2, 1.6], [2.2, 0], [1.02, 0], [1.02, -length], [0, -length]]) }
+  screw = revolve(half, axis: y)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Tower screw" {
+  material "Steel"
+  color "#8d939c"
+  bought
+  designation "M3 x 30 countersunk machine screw"
+  sketch half on xz { half = polygon([[0, 0], [2.95, 0], [1.24, -1.7], [1.24, -30], [0, -30]]) }
+  screw = revolve(half, axis: y)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

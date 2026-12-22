@@ -1,0 +1,55 @@
+partdown 2
+part "Rear shell" {
+  use body = part("body.part")
+  material "PLA"
+  color "#8fd08a"
+  made by print(walls: 3, infill: 15, supports: true)
+  or made by print(process: "SLS"), material "PA12"
+  param seam_y: length = 18.5 "Where the two shells meet"
+  shape = import("body.part")
+  sketch front_side on xz(100) { all = rect(200, 300) }
+  rear_half = cut(front_side, depth: 100 + seam_y)
+  // Lip that tucks inside the front shell
+  sketch lip_plan on xz(-seam_y + 1.5) {
+    outside = rect(body.width - 2.5, body.top_z + 4 - 2.5, center: [0, (body.top_z - 4) / 2], corner: [18.75, 18.75, 38.75, 38.75])
+    within = rect(body.width - 4.6, body.top_z + 4 - 4.6, center: [0, (body.top_z - 4) / 2], corner: [17.7, 17.7, 37.7, 37.7])
+    ring = outside - within
+    lip = ring & rect(200, 200, center: [0, body.base_z + 0.3 + 100])
+    clear = lip - repeat(rect(9, 11.4), at: [[-44, 41.5], [44, 41.5]])
+  }
+  lip = extrude(lip_plan, 2.5, down: true)
+  // Countersunk holes for the side screws
+  sketch cone_half on yz(-body.width / 2 - 1) { cone = circle(d: 7.6, center: [21.8, 41.5]) }
+  sketch cone_tip on yz(-body.width / 2 + 2.4) { tip = circle(d: 2.8, center: [21.8, 41.5]) }
+  left_sink = cut(loft: [cone_half, cone_tip])
+  right_sink = mirror(left_sink, across: yz)
+  // Bosses for the floor screws
+  sketch foot_plan on xy(body.base_z) { feet = repeat(rect(9.5, 8, corner: 1), at: [[-37.2, 29], [37.2, 29]]) }
+  feet = extrude(foot_plan, 9)
+  foot_pilots = hole(feet.start, at: [[-36.5, -29], [36.5, -29]], d: 2.1, depth: 8)
+  // Shelf under the speaker, and stops above it
+  sketch ledge_plan on xz(-24) { ledges = repeat(rect(12, 2.1), at: [[-28, 34.7], [28, 34.7]]) + repeat(rect(14, 2), at: [[-19, 68.3], [19, 68.3]]) }
+  ledges = extrude(ledge_plan, 17.6, down: true)
+  // Ring that leads the sound to the heart
+  sketch duct_plan on xz(-37) { duct = rect(38, 30.5, center: [0, 52.3], corner: 5) - rect(35, 27.5, center: [0, 52.3], corner: 3.5) }
+  duct = extrude(duct_plan, 5.6, down: true)
+  // Posts for the bar that clamps the speaker
+  sketch post_plan on xz(-19.6) { posts = repeat(rect(6, 9, corner: 1), at: [[-40, 51.5], [40, 51.5]]) }
+  posts = extrude(post_plan, 14.4, down: true)
+  // why: ties each post to the side wall, so it can't bend as the bar is tightened
+  sketch web_plan on xz(-19.6) { webs = repeat(rect(5, 9), at: [[-44.3, 51.5], [44.3, 51.5]]) }
+  webs = extrude(web_plan, 8.4, down: true)
+  post_pilots = hole(posts.start, at: [[-40, 51.5], [40, 51.5]], d: 2.1, depth: 10)
+  // Holder for the small latching switch behind the tail
+  sketch holder_plan on xz(-26) { holder = rect(11.6, 11.4, center: [0, 29.9], corner: 1) }
+  holder = extrude(holder_plan, 16, down: true)
+  sketch tail_plan on xz(-36.8) { bore = circle(d: 7.4, center: [0, 30]) }
+  tail_bore = cut(tail_plan, depth: 5.3)
+  // why: open below, so the switch slides up into place after the tail is screwed on
+  sketch switch_plan on xz(-28) { pocket = rect(6.2, 13, center: [0, 26.6]) }
+  switch_pocket = cut(switch_plan, depth: 7.2)
+  sketch slot_plan on xz(-20) { slots = rect(4.4, 12, center: [0, 26.4]) }
+  pin_slot = cut(slot_plan, depth: 16.9)
+  frame print_bed = place(origin: [0, 0, body.base_z], z: [0, 0, -1], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

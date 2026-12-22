@@ -1,0 +1,445 @@
+<!doctype html>
+<!--
+  LESSON: The Studio
+  One page, several TABS. Each tab is a <section>; only the chosen one is shown.
+  The chosen tab is part of the address after the # (like /studio#personality),
+  so you can bookmark a tab, and the browser's Back button works.
+  Each tab's code lives in its own file: studio-face.js, studio-personality.js.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bolt Studio</title>
+<style>
+  /* Riley's control desk: near-black night sky, warm amber like her power light, small mono labels
+     like the print on a circuit board. One deliberate dark look: her face is a screen. */
+  :root { color-scheme: dark; --bg:#07090e; --panel:#0e1119e6; --line:#262c3a; --ink:#ece7dc; --muted:#8e8a80;
+          --accent:#f5a623; --accent-ink:#1a1003; --warn:#ffcf6b; --bad:#ff7a6b; --good:#7ee2a8; --cool:#5fc8ff;
+          --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); font:15px/1.45 system-ui, sans-serif;
+         background: radial-gradient(1px 1px at 12% 18%, #ffffff55, transparent), radial-gradient(1px 1px at 68% 9%, #ffffff44, transparent),
+                     radial-gradient(1px 1px at 41% 63%, #ffffff33, transparent), radial-gradient(1px 1px at 87% 47%, #ffffff44, transparent),
+                     radial-gradient(1.5px 1.5px at 24% 82%, #f5a62355, transparent), radial-gradient(1px 1px at 93% 88%, #ffffff33, transparent),
+                     radial-gradient(900px 500px at 85% -10%, #2a1d0a 0%, transparent 70%), var(--bg);
+         background-attachment: fixed;
+         padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+  main { max-width: 1120px; margin: 0 auto; display:grid; grid-template-columns: minmax(0, 1fr); gap:18px; padding-bottom: 120px; }
+  .tab, .panel { min-width: 0; }
+  .tab { display:grid; gap:18px; }
+  header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline; justify-content:space-between; }
+  h1 { margin:0; font: 600 22px/1 var(--mono); letter-spacing:.22em; text-transform:uppercase; }
+  h1 small { display:block; font-size:10px; letter-spacing:.18em; color:var(--muted); margin-bottom:6px; }
+  a { color:var(--accent); }
+  /* The eyes stay pinned at the top while you scroll to the sliders. */
+  .stage { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 10; }
+  /* The preview is the shape of Bolt's real screen (320 x 240), in a brass-coloured frame. */
+  .face { display:flex; justify-content:center; padding:12px 0 4px; }
+  .face canvas { width: min(78vw, 420px); aspect-ratio: 4 / 3; border-radius:10px; box-shadow: 0 0 0 6px #b08a3e, 0 0 0 9px #6d5424; }
+  .face-labels { text-align:center; color:var(--muted); font-size:12px; letter-spacing:.04em; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { font:inherit; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:8px 14px; cursor:pointer; }
+  button[aria-pressed="true"], button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; }
+  button.danger { color:var(--bad); }
+  button:disabled { opacity:.45; cursor:default; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; display:grid; gap:14px;
+           box-shadow: inset 0 1px 0 #ffffff08, 0 0 0 1px #00000040; }
+  .panel h2 { margin:0; font: 700 12px/1.2 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--ink); }
+  .panel h2::before { content:"◆ "; color:var(--accent); }
+  .panel p { margin:0; color:var(--muted); font-size:14px; }
+  .switch { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .switch button { border:0; border-radius:0; }
+  .sliders { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px 20px; }
+  .slider { display:grid; gap:4px; }
+  .slider label { display:flex; justify-content:space-between; gap:8px; font-size:14px; }
+  .slider output { color:var(--muted); font-variant-numeric: tabular-nums; }
+  .setting-group { display:grid; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
+  .setting-group:first-child { border-top:0; padding-top:0; }
+  .setting-group h3 { margin:0; font: 700 11.5px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
+  .settings { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px 24px; }
+  .setting { display:grid; gap:4px; align-content:start; }
+  .setting label { display:flex; justify-content:space-between; gap:8px; font-size:14px; }
+  .setting output { color:var(--muted); font-variant-numeric: tabular-nums; }
+  .setting small, .field-hint { color:var(--muted); font-size:12.5px; line-height:1.35; }
+  .setting label strong { display:inline-flex; gap:6px; align-items:center; }
+  .setting select { font:inherit; padding:8px 10px; border-radius:8px; max-width:100%; background:#0b0e15; color:var(--ink); border:1px solid var(--line); }
+  .badge { font-size:11px; color:var(--warn); border:1px solid var(--warn); border-radius:4px; padding:0 4px; margin-left:6px; }
+  input[type=range] { width:100%; accent-color: var(--accent); }
+  .colours { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px; }
+  .colour { display:flex; align-items:center; gap:10px; font-size:14px; }
+  .colour input { width:44px; height:32px; border:1px solid var(--line); border-radius:8px; background:none; padding:2px; }
+  input[type=text] { font:inherit; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:8px 10px; width: 12em; max-width:100%; }
+  .savebar { position:fixed; left:0; right:0; bottom:0; background:#0e131dee; border-top:1px solid var(--line); backdrop-filter: blur(6px);
+             padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .savebar .inner { max-width:1120px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between; }
+  .savebar button { padding:7px 11px; font-size:14px; }
+  .savebar [role=status] { font-size:14px; color:var(--muted); }
+  .savebar [role=status].dirty { color:var(--warn); } .savebar [role=status].bad { color:var(--bad); }
+  .savebar [role=status].good { color:var(--good); }
+  .calm-note { margin:0; padding:10px 12px; border:1px solid var(--warn); border-radius:10px; color:var(--warn); font-size:14px; }
+  .slider.disabled { opacity:.45; }
+  .hint { font-size:12px; color:var(--muted); }
+  textarea { width:100%; min-height:120px; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:8px; font:13px/1.4 ui-monospace, Menlo, monospace; padding:10px; }
+
+  /* ---- Tabs ---- */
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; padding:4px; border:1px solid var(--line); border-radius:999px; width:max-content; max-width:100%; background:#0b0e15; }
+  .tabs a { padding:7px 16px; color:var(--muted); text-decoration:none; border-radius:999px; font: 700 11.5px var(--mono); letter-spacing:.14em; text-transform:uppercase; }
+  .tabs a[aria-selected="true"] { color:var(--accent-ink); background:var(--accent); }
+  .tabs a:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  [hidden] { display:none !important; }
+
+  /* ---- Live tab ---- */
+  .statusbar { display:grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap:8px; }
+  .stat { border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#0b0e15; min-width:0; }
+  .stat b { display:block; font: 700 9.5px var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  .stat span { display:block; font: 600 13px var(--mono); color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat[data-ok="yes"] span::before { content:"● "; color:var(--good); }
+  .stat[data-ok="no"] span::before { content:"● "; color:var(--bad); }
+  .live-grid { display:grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap:18px; align-items:start; }
+  .live-grid > div { display:grid; gap:18px; min-width:0; }
+  @media (max-width: 860px) { .live-grid { grid-template-columns: minmax(0, 1fr); } }
+  .viewer { position:relative; aspect-ratio: 4 / 3; border:1px solid var(--line); border-radius:10px; background:#05070b; overflow:hidden; }
+  .viewer canvas { width:100%; height:100%; object-fit:contain; display:block; }
+  .viewer::after { content:""; position:absolute; inset:8px; pointer-events:none;
+                   background: linear-gradient(var(--accent), var(--accent)) top left / 14px 1.5px no-repeat,
+                               linear-gradient(var(--accent), var(--accent)) top left / 1.5px 14px no-repeat,
+                               linear-gradient(var(--accent), var(--accent)) bottom right / 14px 1.5px no-repeat,
+                               linear-gradient(var(--accent), var(--accent)) bottom right / 1.5px 14px no-repeat; opacity:.8; }
+  .mono-note { font: 12px/1.4 var(--mono); color:var(--muted); }
+  .faces-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap:8px; }
+  .face-tile { display:grid; gap:4px; padding:6px; border-radius:10px; background:#0b0e15; justify-items:center; }
+  .face-tile canvas { width:100%; aspect-ratio:4 / 3; border-radius:6px; }
+  .face-tile span { font: 600 10.5px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .face-tile:hover, .face-tile:focus-visible { border-color:var(--accent); }
+  .face-tile:hover span { color:var(--accent); }
+  .talk-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .talk-row input { flex:1 1 220px; min-width:0; font:inherit; background:#0b0e15; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:9px 12px; }
+  #live-reply { font-size:14px; color:var(--ink); min-height:1.4em; }
+  #live-note { font: 12px var(--mono); color:var(--muted); } #live-note.bad { color:var(--bad); }
+  .head-slider { display:grid; grid-template-columns: 44px 1fr 48px; gap:10px; align-items:center; font: 600 11px var(--mono); letter-spacing:.12em; color:var(--muted); }
+  .head-slider output { text-align:right; color:var(--ink); }
+  .cam-controls { display:grid; gap:10px; padding-top:4px; border-top:1px solid var(--line); }
+  #live-focus-minutes { font:inherit; font-size:14px; padding:7px 10px; border-radius:10px; background:#0b0e15; color:var(--ink); border:1px solid var(--line); }
+  .cam-controls select { font:inherit; font-size:13px; padding:6px 8px; border-radius:8px; background:#0b0e15; color:var(--ink); border:1px solid var(--line); }
+  .meter { width:100%; height:110px; border:1px solid var(--line); border-radius:10px; background:#05070b; display:block; }
+  .key { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 4px 0 10px; vertical-align:-1px; }
+  .key:first-child { margin-left:0; }
+
+  /* ---- Personality tab ---- */
+  .field { display:grid; gap:6px; }
+  .field label { display:flex; justify-content:space-between; gap:8px; font-weight:600; font-size:14px; }
+  .field label small { font-weight:400; color:var(--muted); font-variant-numeric: tabular-nums; }
+  .field input, .field textarea { font:inherit; width:100%; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .field textarea { min-height:110px; resize:vertical; line-height:1.5; }
+  .field input:focus-visible, .field textarea:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .chat-log { display:flex; flex-direction:column; gap:8px; min-height:80px; max-height:320px; overflow-y:auto; padding:4px; }
+  .msg { max-width:85%; padding:8px 12px; border-radius:14px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:15px; }
+  .msg.me { align-self:flex-end; background:var(--accent); color:var(--accent-ink); }
+  .msg.bolt { align-self:flex-start; background:#1d2433; }
+  .msg.error { align-self:center; color:var(--bad); font-size:14px; }
+  .chat-form { display:flex; gap:8px; }
+  .chat-form input { flex:1; min-width:0; font:inherit; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  details { border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  summary { cursor:pointer; font-weight:600; }
+  details pre { white-space:pre-wrap; font:13px/1.5 ui-monospace, Menlo, monospace; color:var(--muted); margin:10px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><small>Desk robot · control</small>Bolt Studio</h1>
+    <div class="row"><a href="/">Back to chat</a><button type="button" data-logout>Log out</button></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="What to edit">
+    <a href="#live" role="tab" id="tab-link-live" aria-controls="tab-live">Live</a>
+    <a href="#face" role="tab" id="tab-link-face" aria-controls="tab-face">Face</a>
+    <a href="#personality" role="tab" id="tab-link-personality" aria-controls="tab-personality">Personality</a>
+    <a href="#body" role="tab" id="tab-link-body" aria-controls="tab-body">Body</a>
+    <a href="#movement" role="tab" id="tab-link-movement" aria-controls="tab-movement">Movement</a>
+  </nav>
+
+  <!-- =========================== FACE =========================== -->
+  <section class="tab" id="tab-face" role="tabpanel" aria-labelledby="tab-link-face">
+  <div class="stage">
+    <div class="face" aria-label="Bolt's eyes">
+      <canvas id="face" width="320" height="240"></canvas>
+    </div>
+    <div class="face-labels">Bolt's 2.8" screen (320 × 240). "Left" means the eye on your left.</div>
+  </div>
+  <p class="calm-note" id="calm-note" hidden>Your phone is set to reduce motion ("Remove animations"), so on the chat page Bolt's eyes move half as much. Here they move fully so you can design the movement.</p>
+
+  <section class="panel" aria-labelledby="exp-title">
+    <h2 id="exp-title">Expressions</h2>
+    <div class="row" id="states" role="group" aria-label="Choose an expression"></div>
+    <div class="row">
+      <label for="new-name" class="visually-hidden" style="position:absolute;left:-9999px">New expression name</label>
+      <input type="text" id="new-name" placeholder="new-expression" maxlength="24" autocomplete="off">
+      <button type="button" id="add">Add (copy of current)</button>
+      <button type="button" id="delete" class="danger">Delete current</button>
+      <button type="button" id="talk" aria-pressed="false">Pretend to talk</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="tune-title">
+    <h2 id="tune-title">Tune "<span id="tune-name">idle</span>"</h2>
+    <div class="row">
+      <div class="switch" role="group" aria-label="Which eye to change" id="sides">
+        <button type="button" data-side="both" aria-pressed="true">Both eyes</button>
+        <button type="button" data-side="left" aria-pressed="false">Left</button>
+        <button type="button" data-side="right" aria-pressed="false">Right</button>
+      </div>
+      <button type="button" id="match">Make both eyes match</button>
+    </div>
+    <p id="side-help">Changes apply to both eyes.</p>
+    <div id="sliders"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="look-title">
+    <h2 id="look-title">Colours and shape</h2>
+    <p>These apply to every expression.</p>
+    <section class="setting-group"><h3>Colours</h3><div class="colours" id="colours"></div></section>
+    <div id="shape"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="share-title">
+    <h2 id="share-title">Keep a copy</h2>
+    <p>"Save to Bolt" saves on the mini PC. To also keep your design on GitHub, copy it and send it to Claude.</p>
+    <div class="row"><button type="button" id="copy">Copy design</button></div>
+    <textarea id="copy-box" readonly hidden aria-label="Design to copy"></textarea>
+  </section>
+  </section>
+
+  <!-- ======================== PERSONALITY ======================= -->
+  <section class="tab" id="tab-personality" role="tabpanel" aria-labelledby="tab-link-personality" hidden>
+    <section class="panel" aria-labelledby="p-start-title">
+      <h2 id="p-start-title">Start from</h2>
+      <p>Pick a ready-made personality, then change it however you like. It isn't saved until you press Save to Bolt.</p>
+      <div class="row" id="p-presets"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="p-edit-title">
+      <h2 id="p-edit-title">Who is Bolt?</h2>
+      <div class="field">
+        <label for="p-name">Name <small id="p-name-count"></small></label>
+        <input id="p-name" autocomplete="off" aria-describedby="p-name-hint">
+        <small class="field-hint" id="p-name-hint">What she's called everywhere: the chat page, the Studio and her own replies. (Her wake word is separate.)</small>
+      </div>
+      <div class="field">
+        <label for="p-who">Who Bolt is <small id="p-who-count"></small></label>
+        <textarea id="p-who" rows="5" placeholder="Curious, warm and a little bit playful…" aria-describedby="p-who-hint"></textarea>
+        <small class="field-hint" id="p-who-hint">Her character: what she's like, what she cares about, what she knows about herself.</small>
+      </div>
+      <div class="field">
+        <label for="p-talk">How Bolt talks <small id="p-talk-count"></small></label>
+        <textarea id="p-talk" rows="3" placeholder="Short and friendly…" aria-describedby="p-talk-hint"></textarea>
+        <small class="field-hint" id="p-talk-hint">Her way of speaking: how long her answers are, how formal, any phrases she likes.</small>
+      </div>
+      <div class="field">
+        <label for="p-face">Usual face</label>
+        <select id="p-face" aria-describedby="p-face-hint"></select>
+        <small class="field-hint" id="p-face-hint">The face she wears for everyday replies (lights, timers, small talk). She changes it when the news calls for it: a cancelled train still gets a sad face.</small>
+      </div>
+      <details>
+        <summary>Protected rules (always added, can't be changed here)</summary>
+        <p style="margin-top:8px">These tell Bolt how to use its tools and that its words are spoken out loud.
+        If your personality asks for something these rules forbid (like long lists), the rules win.</p>
+        <pre id="p-rules"></pre>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="p-try-title">
+      <h2 id="p-try-title">Try it out</h2>
+      <p>A test chat using the text above, before you save. It can't set reminders or control your home.</p>
+      <div class="chat-log" id="p-chat-log" aria-live="polite"></div>
+      <form class="chat-form" id="p-chat">
+        <label for="p-chat-text" style="position:absolute;left:-9999px">Say something to test Bolt</label>
+        <input id="p-chat-text" autocomplete="off" placeholder="Say hello to the new Bolt…">
+        <button id="p-chat-send" class="primary">Send</button>
+      </form>
+      <div class="row"><button type="button" id="p-chat-clear">Clear test chat</button></div>
+    </section>
+  </section>
+
+<!-- ========================== BODY =========================== -->
+<section class="tab" id="tab-body" role="tabpanel" aria-labelledby="tab-link-body" hidden>
+  <section class="panel" aria-labelledby="b-title">
+    <h2 id="b-title">Bolt's body</h2>
+    <p>Settings for Bolt's body on the Pi: volume, listening and sleeping. After you save,
+       Bolt picks them up within 30 seconds, with no restart.</p>
+    <div id="b-groups"></div>
+  </section>
+  <section class="panel" aria-labelledby="b-replies-title">
+    <h2 id="b-replies-title">Her replies to "Hey Bolt"</h2>
+    <div class="field">
+      <label for="b-replies"><span id="b-replies-label"></span> <small id="b-replies-count"></small></label>
+      <textarea id="b-replies" rows="5"></textarea>
+    </div>
+    <div class="field">
+      <label for="b-sleepy"><span id="b-sleepy-label"></span> <small id="b-sleepy-count"></small></label>
+      <textarea id="b-sleepy" rows="4"></textarea>
+    </div>
+    <p>A new reply takes a few seconds longer the first time, while Bolt records it in her voice.</p>
+  </section>
+</section>
+
+<!-- ========================== LIVE =========================== -->
+<section class="tab" id="tab-live" role="tabpanel" aria-labelledby="tab-link-live" hidden>
+  <div class="statusbar" aria-live="polite">
+    <div class="stat"><b>Robot</b><span id="live-online">–</span></div>
+    <div class="stat"><b>State</b><span id="live-state">–</span></div>
+    <div class="stat"><b>Mood</b><span id="live-mood">–</span></div>
+    <div class="stat"><b>Wi-Fi</b><span id="live-wifi">–</span></div>
+    <div class="stat"><b>CPU temp</b><span id="live-temperature">–</span></div>
+    <div class="stat"><b>Power</b><span id="live-power">–</span></div>
+    <div class="stat"><b>Head pan / tilt</b><span id="live-head">–</span></div>
+  </div>
+  <div class="live-grid">
+    <div>
+      <section class="panel" aria-labelledby="live-sees-title">
+        <div class="row" style="justify-content:space-between"><h2 id="live-sees-title">She sees</h2>
+          <button type="button" id="live-camera-button" aria-pressed="false">Start watching</button></div>
+        <div class="viewer"><canvas id="live-camera" width="640" height="480" aria-label="Her camera's view"></canvas></div>
+        <p class="mono-note" id="live-camera-note">Not watching. Her camera's view only comes here while you ask.</p>
+        <div class="cam-controls">
+          <label class="head-slider">ZOOM <input type="range" id="live-zoom" min="1" max="3" step="0.25" value="1"><output id="live-zoom-out">1×</output></label>
+          <label class="head-slider">LIGHT <input type="range" id="live-bright" min="-5" max="5" step="1" value="0"><output id="live-bright-out">auto</output></label>
+          <label class="head-slider">FOCUS <select id="live-focus"><option value="auto">Automatic</option><option value="near">Close (desk)</option>
+            <option value="far">Far (the room)</option></select><span></span></label>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="live-hears-title">
+        <h2 id="live-hears-title">She hears</h2>
+        <canvas id="live-meter" class="meter" width="720" height="120" aria-label="How loud the last 8 seconds of sound were"></canvas>
+        <p class="mono-note"><span class="key" style="background:var(--accent)"></span>talking
+          <span class="key" style="background:#6b6f78"></span>other sound <span class="key" style="background:var(--bad)"></span>her own voice
+          · the dashed line is how loud talking must be. Only loudness: no sound leaves her.</p>
+      </section>
+      <section class="panel" aria-labelledby="live-head-title">
+        <h2 id="live-head-title">Head</h2>
+        <label class="head-slider">PAN <input type="range" id="live-pan" min="-90" max="90" step="1" value="0"><output id="live-pan-out">0°</output></label>
+        <label class="head-slider">TILT <input type="range" id="live-tilt" min="-20" max="20" step="1" value="0"><output id="live-tilt-out">0°</output></label>
+        <div class="row"><button type="button" id="live-centre">Centre</button><button type="button" id="live-follow">Follow my face</button><button type="button" id="live-dance">Dance</button></div>
+        <p class="mono-note">Drag to point her head; after 20 s she goes back to her moods. "Follow my face" turns towards you for 30 s.</p>
+      </section>
+    </div>
+    <div>
+      <section class="panel" aria-labelledby="live-faces-title">
+        <h2 id="live-faces-title">Faces</h2>
+        <div class="faces-grid" id="live-faces"></div>
+        <p class="mono-note">Tap one to show it on her screen for 5 seconds.</p>
+      </section>
+      <section class="panel" aria-labelledby="live-talk-title">
+        <h2 id="live-talk-title">Talk</h2>
+        <div class="talk-row"><input type="text" id="live-words" maxlength="300" placeholder="Words for her…" aria-label="Words for her">
+          <button type="button" id="live-say">Say it</button><button type="button" id="live-ask" class="primary">Ask her</button></div>
+        <p id="live-reply"></p>
+        <p class="mono-note">"Say it" speaks your words exactly. "Ask her" sends them to her brain and she says the answer.</p>
+      </section>
+      <section class="panel" aria-labelledby="live-rest-title">
+        <h2 id="live-rest-title">Rest</h2>
+        <div class="row"><button type="button" id="live-wake">Wake up</button><button type="button" id="live-sleep">Go to sleep</button></div>
+        <p class="mono-note">Asleep, she still hears her name, and talking to her wakes her.</p>
+      </section>
+      <section class="panel" aria-labelledby="live-focus-title">
+        <div class="row" style="justify-content:space-between"><h2 id="live-focus-title">Focus</h2><span class="mono-note" id="live-focus-state">off</span></div>
+        <div class="row"><select id="live-focus-minutes" aria-label="How long">
+            <option value="15">15 minutes</option><option value="25" selected>25 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select>
+          <button type="button" id="live-focus-start" class="primary">Start focus</button>
+          <button type="button" id="live-focus-stop" hidden>Stop</button></div>
+        <label class="head-slider">PHONE <input type="range" id="live-phone" min="1" max="10" step="1" value="7"
+          aria-describedby="live-phone-hint"><output id="live-phone-out">7</output></label>
+        <p class="mono-note" id="live-phone-hint">Phone sensitivity: higher catches phones held low or tilted, lower ignores
+          lookalikes (a remote, a wallet). Changes straight away, and is saved.</p>
+        <p class="mono-note">She watches for your phone and tells you to put it down (after about 3 seconds of
+          holding it, at most every 45 s). The camera's pictures stay on the Pi; she only notes "phone or no phone".</p>
+      </section>
+      <p id="live-note" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== MOVEMENT =========================== -->
+<section class="tab" id="tab-movement" role="tabpanel" aria-labelledby="tab-link-movement" hidden>
+  <section class="panel" aria-labelledby="m-title">
+    <h2 id="m-title">How her head moves</h2>
+    <p>Turn each kind of head movement on or off. After you save, she picks it up within 30 seconds,
+       with no restart. Her eyes and face keep doing everything either way: these are only her neck.</p>
+    <div id="m-groups"></div>
+  </section>
+</section>
+</main>
+
+<div class="savebar" data-tab="live" hidden>
+  <div class="inner"><span class="mono-note">Live: nothing here needs saving. Changes happen straight away.</span></div>
+</div>
+
+<div class="savebar" data-tab="movement" hidden>
+  <div class="inner">
+    <span id="m-status" role="status">Loading…</span>
+    <div class="row">
+      <button type="button" id="m-save" class="primary">Save to Bolt</button>
+    </div>
+  </div>
+</div>
+
+<div class="savebar" data-tab="body" hidden>
+  <div class="inner">
+    <span id="b-status" role="status">Loading…</span>
+    <div class="row">
+      <button type="button" id="b-original" title="Go back to the settings Bolt came with">Original</button>
+      <button type="button" id="b-save" class="primary">Save to Bolt</button>
+    </div>
+  </div>
+</div>
+
+<div class="savebar" data-tab="face">
+  <div class="inner">
+    <span id="status" role="status">Loading…</span>
+    <div class="row">
+      <button type="button" id="undo" title="Go back to the design before your last save">Undo save</button>
+      <button type="button" id="original" title="Go back to the design that came with Bolt">Original</button>
+      <button type="button" id="save" class="primary">Save to Bolt</button>
+    </div>
+  </div>
+</div>
+
+<div class="savebar" data-tab="personality" hidden>
+  <div class="inner">
+    <span id="p-status" role="status">Loading…</span>
+    <div class="row">
+      <button type="button" id="p-undo" title="Go back to the personality before your last save">Undo save</button>
+      <button type="button" id="p-original" title="Go back to the personality Bolt came with">Original</button>
+      <button type="button" id="p-save" class="primary">Save to Bolt</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/auth.js"></script>
+<script src="/static/name.js"></script>
+<script src="/static/face.js"></script>
+<script>
+// ------------------------------------------------------------- TABS
+const TABS = ["live", "face", "personality", "body", "movement"];
+function showTab() {
+  if (location.hash === "#eyes") history.replaceState(null, "", "#face");  // the old name for this tab
+  const name = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "live";
+  for (const t of TABS) {
+    document.getElementById("tab-" + t).hidden = t !== name;
+    document.getElementById("tab-link-" + t).setAttribute("aria-selected", t === name);
+    document.querySelector(`.savebar[data-tab="${t}"]`).hidden = t !== name;
+  }
+  document.dispatchEvent(new CustomEvent("studio:tab", { detail: name }));
+}
+window.addEventListener("hashchange", showTab);
+showTab();
+</script>
+<script src="/static/studio-face.js"></script>
+<script src="/static/studio-personality.js"></script>
+<script src="/static/studio-body.js"></script>
+<script src="/static/studio-live.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+partdown 2
+part "Tail button" {
+  material "PLA"
+  color "#8fd08a"
+  made by print(walls: 3, infill: 20, supports: true)
+  or made by print(process: "SLS"), material "PA12"
+  // Stubby tail that curls up, and presses the power switch behind it
+  sketch root on xz(-0.6) { c = circle(d: 16) }
+  sketch middle on xz(-8.5) { c = circle(d: 14, center: [0, 1]) }
+  sketch tip on xz(-19) { c = circle(d: 6.5, center: [0, 6.5]) }
+  tail = loft([root, middle, tip])
+  soft_tip = fillet(edges(tail.end), 2.4)
+  sketch stem_plan on xz(-1.6) { stem = circle(d: 4.8) }
+  stem = extrude(stem_plan, 7.6)
+  // A screw and washer inside stop it pulling out
+  screw_pilot = hole(stem.end, at: [0, 0], d: 2.1, depth: 8)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

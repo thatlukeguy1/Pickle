@@ -1,0 +1,15 @@
+partdown 2
+part "Speaker" {
+  material "Electronics" (density: 0.0015 g/mm3)
+  color "#4a4e55"
+  mass 25 g
+  bought
+  designation "Mono enclosed speaker with plain wires, 3 W 4 ohm"
+  // rough: a plain box of the published size, with the cone in its middle
+  sketch plan on xz { box = rect(70, 31, corner: 2) }
+  box = extrude(plan, 17)
+  sketch cone_plan on box.start { cone = circle(d: 26) }
+  cone = cut(cone_plan, depth: 1)
+  color cone.floor "#22252b"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,21 @@
+partdown 2
+part "Geared motor with encoder" {
+  material "Steel"
+  color "#b9bcc0"
+  mass 18 g
+  bought
+  designation "Micro metal gearmotor with encoder, 6 V, 100:1 (DFRobot FIT0483)"
+  // Shaft points along Z from the origin
+  sketch box_plan on xy { box = rect(10, 12) }
+  gearbox = extrude(box_plan, 9, down: true)
+  color gearbox.sides "#c8a14a"
+  sketch can_plan on xy(-8.9) { can = circle(d: 12) & rect(10, 12) }
+  can = extrude(can_plan, 15.1, down: true)
+  // rough: the encoder's size and the motor's whole length are guesses
+  sketch encoder_plan on xy(-23.9) { encoder = rect(11, 13, corner: 1) }
+  encoder = extrude(encoder_plan, 10, down: true)
+  color encoder.sides "#2f5f9e"
+  color encoder.end "#2f5f9e"
+  frame shaft_end = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

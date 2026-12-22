@@ -1,0 +1,21 @@
+partdown 2
+part "Edge sensor" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#2f8a46"
+  mass 0.6 g
+  bought
+  designation "Pololu QTRX-MD-01RC-S reflectance sensor (3.3 V)"
+  // Looks down at the desk
+  sketch plan on xy { board = rect(8.1, 15.2) }
+  board = extrude(plan, 1, down: true)
+  sketch eye_plan on board.end { eye = rect(5, 3.6, center: [0, 4.6]) }
+  eye = extrude(eye_plan, 1.5)
+  color eye.end "#b45cff"
+  color eye.sides "#22252b"
+  // Cable socket on top, opening toward the back
+  sketch socket_plan on xy { socket = rect(6, 4.2, center: [0, 5.4]) }
+  socket = extrude(socket_plan, 2.9)
+  color socket.sides "#f4efe4"
+  color socket.end "#f4efe4"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

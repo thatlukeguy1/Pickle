@@ -1,0 +1,13 @@
+partdown 2
+part "Motor clamp" {
+  use body = part("body.part")
+  material "PLA"
+  color "#ff9d57"
+  made by print(walls: 4, infill: 40)
+  or made by print, material "PETG"
+  // Bridge over one gearbox, drawn about the axle
+  sketch plan on yz(-4.5) { bridge = rect(25, 6.9, center: [0, 3.55], corner: 0.8) - rect(12.2, 5, center: [0, 2.5]) - rect(12.2, 4, center: [0, 0]) }
+  bridge = extrude(plan, 9)
+  screws = hole(bridge.top, at: [[0, -9.3], [0, 9.3]], d: 2.8, counterbore_d: 5, counterbore_depth: 2)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

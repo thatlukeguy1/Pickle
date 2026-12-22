@@ -1,0 +1,17 @@
+.git
+.venv
+.env
+cad
+docs
+__pycache__
+.pytest_cache
+reminders.json
+memories.json
+/expressions.json
+expressions.backup.json
+pi
+password.json
+api.key
+session.secret
+/personality.json
+personality.backup.json

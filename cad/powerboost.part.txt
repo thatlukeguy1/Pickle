@@ -1,0 +1,22 @@
+partdown 2
+part "Charger and 5 V supply" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#2b3f8c"
+  mass 4 g
+  bought
+  designation "Adafruit PowerBoost 1000C, USB-A jack left off"
+  sketch plan on xy { board = rect(22.86, 36.07, center: [11.43, 18.035], corner: 1.5) - repeat(circle(d: 2.5), at: [[2.54, 2.54], [20.32, 2.54]]) }
+  board = extrude(plan, 1.6)
+  // Charging socket at the board's edge
+  sketch usb_plan on board.top { usb = rect(7.6, 5.6, center: [11.43, 2.2]) }
+  usb = extrude(usb_plan, 2.6)
+  color usb.sides "#c9ccd1"
+  color usb.end "#c9ccd1"
+  sketch coil_plan on board.top { coil = rect(7, 7, center: [11.4, 22]) }
+  coil = extrude(coil_plan, 3.5)
+  sketch jst_plan on board.top { jst = rect(6, 8, center: [18.5, 10.7]) }
+  jst = extrude(jst_plan, 5.8)
+  color jst.sides "#f4f1ea"
+  color jst.end "#f4f1ea"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

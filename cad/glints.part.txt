@@ -1,0 +1,17 @@
+partdown 2
+part "Glints on the screen" {
+  material "Light" (density: 0.001 g/mm3)
+  color "#ffffff"
+  mass 0.01 g
+  bought
+  designation ""
+  param h: length = 36.7 in 30..50 "Height of the picture"
+  let ex = 0.345 * h
+  let ey = 0.05 * h
+  sketch glint_plan on xz { glints = repeat(circle(r: 0.05 * h, center: [0.05 * h, 0.055 * h]) + circle(r: 0.024 * h, center: [-0.05 * h, -0.06 * h]), at: [[-ex, ey], [ex, ey]]) }
+  glints = extrude(glint_plan, 0.3)
+  // Two tiny teeth under the smile
+  sketch tooth_plan on xz { teeth = repeat(rect(0.05 * h, 0.05 * h, corner: [0.022 * h, 0.022 * h, 0, 0]), at: [[-0.065 * h, -0.372 * h], [0.065 * h, -0.372 * h]]) }
+  teeth = extrude(tooth_plan, 0.3)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

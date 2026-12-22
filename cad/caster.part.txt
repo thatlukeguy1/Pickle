@@ -1,0 +1,15 @@
+partdown 2
+part "Ball caster" {
+  material "Caster" (density: 0.003 g/mm3)
+  color "#d5d8dc"
+  mass 5 g
+  bought
+  designation "Pololu ball caster with 3/8 inch metal ball"
+  param top: length = 10.16 "Height"
+  sketch half on xz { half = path([0, 0], arc([4.76, 4.76], through: [3.37, 1.394]), line([4.76, 5]), line([6.2, 5]), line([6.2, top]), line([0, top])) }
+  body = revolve(half, axis: y)
+  // Ears with the two screw holes
+  sketch ear_plan on xy(top) { ears = slot(from: [-6.73, 0], to: [6.73, 0], width: 5) - repeat(circle(d: 2.2), at: [[-6.73, 0], [6.73, 0]]) - circle(d: 11) }
+  ears = extrude(ear_plan, 2, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

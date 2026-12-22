@@ -1,0 +1,15 @@
+partdown 2
+part "Power switch" {
+  material "Electronics" (density: 0.0015 g/mm3)
+  color "#5b6470"
+  mass 0.5 g
+  bought
+  designation "Latching push switch, 5.8 x 5.8 mm, with plunger"
+  // rough: body 7 long and plunger 4, typical for this kind
+  sketch plan on xz { can = rect(5.8, 5.8) }
+  can = extrude(plan, 7)
+  sketch plunger_plan on can.start { plunger = rect(2.6, 2.6) }
+  plunger = extrude(plunger_plan, 4)
+  color plunger.sides "#f4f1ea"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

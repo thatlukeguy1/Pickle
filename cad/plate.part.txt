@@ -1,0 +1,77 @@
+partdown 2
+part "Floor with feet" {
+  use body = part("body.part")
+  material "PLA"
+  color "#ff9d57"
+  made by print(walls: 3, infill: 25, supports: true)
+  or made by print, material "PETG"
+  let z0 = body.base_z - 3
+  let paw_x = 37.5
+  let paw_y = -46
+  let ay = body.axle_y
+  let az = body.axle_z
+  param paw_low: length = 4.5 in 3..6 "Paw height above the desk"
+  let posts = [[-30, -25], [30, -25], [-30, 13], [30, 13]]
+  // Floor with room for the wheels
+  sketch plan on xy(z0) {
+    floor = rect(92.5, 82.5, center: [0, 1], corner: [10, 10, 23, 23])
+    gaps = repeat(rect(30, 48), at: [[-52.5, ay], [52.5, ay]])
+    outline = floor - gaps
+  }
+  floor = extrude(plan, 3)
+  // why: the paws carry the edge sensors low, ahead of the wheels and as wide, so they see a drop first
+  sketch paw_plan on xy(paw_low) { paws = repeat(rect(24, 21, corner: 10.4), at: [[-paw_x, paw_y], [paw_x, paw_y]]) }
+  paws = extrude(paw_plan, 14)
+  soft_paws = fillet(edges(paws.end, paws.sides), 7)
+  // Three round toes on each foot
+  sketch toe_plan on xy(paw_low) { toes = repeat(circle(d: 9), at: [[-paw_x - 7.2, -53.5], [-paw_x, -55.8], [-paw_x + 7.2, -53.5], [paw_x - 7.2, -53.5], [paw_x, -55.8], [paw_x + 7.2, -53.5]]) }
+  toes = extrude(toe_plan, 8.5)
+  soft_toes = fillet(edges(toes.end, toes.sides), 3.4)
+  // Room for the body above
+  sketch room_plan on xy(30) { room = rect(110, 50, center: [0, -19.3]) }
+  room = cut(room_plan, depth: 30 - body.base_z)
+  // Low pads that bring the rear edge sensors near the desk
+  sketch pad_plan on xy(paw_low) { pads = repeat(rect(12.5, 19.5, corner: 2), at: [[-23, 28], [23, 28]]) }
+  pads = extrude(pad_plan, z0 + 0.5 - paw_low)
+  // Pockets for the four edge sensors, open above their sockets for the cables
+  sketch pocket_plan on xy(paw_low + 3) { boards = repeat(rect(8.6, 15.7), at: [[-paw_x, -47.6], [paw_x, -47.6], [-23, 28], [23, 28]]) }
+  pockets = cut(pocket_plan, depth: 10)
+  sketch socket_plan on xy(body.base_z + 1) {
+    fronts = repeat(rect(6.8, 12.6), at: [[-paw_x, -38.3], [paw_x, -38.3]])
+    rears = repeat(rect(6.8, 9), at: [[-23, 35], [23, 35]])
+    all = fronts + rears
+  }
+  sockets = cut(socket_plan, depth: 10)
+  // Cradles for the motors: the gearbox drops in from above
+  sketch cradle_plan on xy(body.base_z - 0.5) { cradles = repeat(rect(9, 25, corner: 1), at: [[-30.6, ay], [30.6, ay]]) }
+  cradles = extrude(cradle_plan, az - body.base_z + 0.5)
+  sketch bed_plan on xy(az + 1) { beds = repeat(rect(12, 12.2), at: [[-30.6, ay], [30.6, ay]]) }
+  beds = cut(bed_plan, depth: 6)
+  clamp_pilots = hole(cradles.end, at: [[-30.6, ay - 9.3], [-30.6, ay + 9.3], [30.6, ay - 9.3], [30.6, ay + 9.3]], d: 2.1, depth: 9)
+  // Stop between the two motors
+  sketch stop_plan on xy(body.base_z - 0.5) { stop = rect(1.6, 14, center: [0, ay], corner: 0.7) }
+  stop = extrude(stop_plan, 14)
+  // Four posts that carry the electronics tower
+  sketch post_plan on xy(body.base_z - 0.5) { posts = repeat(circle(d: 6.6), at: posts) }
+  tower_posts = extrude(post_plan, 20.5)
+  post_pilots = hole(tower_posts.end, at: posts, d: 2.5, depth: 14)
+  // Mounts for the charger board, its socket facing the back
+  sketch charger_plan on xy(body.base_z - 0.5) { mounts = repeat(circle(d: 5), at: [[-8.89, 37.06], [8.89, 37.06]]) + rect(14, 5, center: [0, 4.4]) }
+  charger_mounts = extrude(charger_plan, 4)
+  sketch hook_plan on yz(-7) { hook = polygon([[1.2, body.base_z - 0.5], [3.2, body.base_z - 0.5], [3.2, 16.4], [4.6, 16.4], [4.6, 18], [1.2, 18]]) }
+  hook = extrude(hook_plan, 14)
+  // Seat for the ball caster, set into the floor
+  sketch seat_plan on xy(body.base_z - 0.5) { seat = circle(d: 20, center: [0, 31]) & rect(20, 14, center: [0, 31]) }
+  seat = extrude(seat_plan, 2.6)
+  charger_pilots = hole(charger_mounts.end.near([8.89, 37.06, 14.5]), at: [[-8.89, 37.06], [8.89, 37.06]], d: 2.1, depth: 5)
+  sketch caster_plan on xy(10.2) { caster = rect(19, 13.4, center: [0, 31], corner: 3) }
+  caster_pocket = cut(caster_plan, depth: 5)
+  caster_pilots = hole(caster_pocket.start, at: [[-6.73, -31], [6.73, -31]], d: 1.7)
+  // Smooth nub that keeps the paws off the desk when it brakes
+  sketch nub_half on xz(33) { half = path([0, 1.2], arc([6, 5], through: [4, 2.4]), line([6, z0 + 0.5]), line([0, z0 + 0.5])) }
+  nub = revolve(nub_half, axis: y)
+  // Screws up into both shells
+  shell_screws = hole(floor.bottom, at: [[-21.5, 34.5], [21.5, 34.5], [-36.5, -29], [36.5, -29]], d: 2.8, countersink_d: 5.2)
+  frame print_bed = place(origin: [0, 0, 1.2], z: [0, 0, -1], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

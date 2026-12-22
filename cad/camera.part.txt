@@ -1,0 +1,22 @@
+partdown 2
+part "Camera Module 3" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#33363c"
+  mass 4 g
+  bought
+  designation "Raspberry Pi Camera Module 3, standard"
+  // Lens points forward; the origin is on the lens axis, at the board's front
+  sketch board_plan on xz { board = rect(25, 24, center: [0, -2.5], corner: 2) - repeat(circle(d: 2.2), at: grid(center: [0, 1.25], count: [2, 2], step: [21, 12.5])) }
+  board = extrude(board_plan, 1.1, down: true)
+  sketch block_plan on xz(-0.1) { block = rect(8.5, 8.5, corner: 1) }
+  block = extrude(block_plan, 4)
+  sketch lens_plan on xz(3.8) { lens = circle(d: 7) }
+  lens = extrude(lens_plan, 1.5)
+  color lens.sides "#4a4e57"
+  sketch eye_plan on xz(5.2) { eye = circle(d: 3.4) }
+  eye = extrude(eye_plan, 0.3)
+  color eye.end "#6f8fd6"
+  sketch plug_plan on xz(-1) { plug = rect(20, 5, center: [0, -11.5]) }
+  plug = extrude(plug_plan, 2.7, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

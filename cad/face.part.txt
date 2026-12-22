@@ -1,0 +1,25 @@
+partdown 2
+part "Face on the screen" {
+  material "Light" (density: 0.001 g/mm3)
+  color "#33c6ff"
+  mass 0.01 g
+  bought
+  designation ""
+  param h: length = 36.7 in 30..50 "Height of the picture"
+  // Big low eyes set wide apart, in Riley's colours
+  let ew = 0.4 * h
+  let eh = 0.54 * h
+  let ex = 0.345 * h
+  let ey = 0.05 * h
+  let c = 0.18 * h
+  let e = 0.028 * h
+  sketch ring_plan on xz { rings = repeat(rect(ew, eh, corner: c) - rect(ew - 2 * e, eh - 2 * e, corner: c - e), at: [[-ex, ey], [ex, ey]]) }
+  rings = extrude(ring_plan, 0.3)
+  color rings.end "#0f5d82"
+  sketch iris_plan on xz { irises = repeat(rect(ew - 2 * e, eh - 2 * e, corner: c - e) - circle(r: 0.135 * h), at: [[-ex, ey], [ex, ey]]) }
+  irises = extrude(iris_plan, 0.3)
+sketch mouth_plan on xz { mouth = stroke([-0.13 * h, -0.27 * h], arc([0.13 * h, -0.27 * h], through: [0, -0.33 * h]), width: 0.04 * h) }
+  mouth = extrude(mouth_plan, 0.3)
+  color mouth.end "#7fdcff"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

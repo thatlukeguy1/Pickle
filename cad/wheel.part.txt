@@ -1,0 +1,18 @@
+partdown 2
+part "Wheel" {
+  material "PLA"
+  color "#ff9d57"
+  made by print(walls: 4, infill: 40)
+  param d: length = 34 in 30..40 "Rim diameter"
+  param w: length = 9 in 7..12 "Width"
+  sketch plan on xy { outline = circle(d: d) - (circle(d: 3.1) & rect(4, 4, center: [-0.95, 0])) }
+  rim = extrude(plan, w)
+  // A five-petal flower stands in the dished middle
+  sketch dish_plan on rim.end {
+    petals = spin(circle(d: 0.27 * d, center: [0.2 * d, 0]), count: 5)
+    dish = circle(d: 0.84 * d) - petals - circle(d: 0.3 * d)
+  }
+  dish = cut(dish_plan, depth: 2.4)
+  frame axle = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

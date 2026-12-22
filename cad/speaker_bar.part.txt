@@ -1,0 +1,12 @@
+partdown 2
+part "Speaker bar" {
+  material "PLA"
+  color "#fbf1e2"
+  made by print(walls: 4, infill: 40)
+  or made by print, material "PETG"
+  // Clamps the speaker into the rear shell
+  sketch plan on xz { bar = rect(86, 9, corner: 2) }
+  bar = extrude(plan, 2.2)
+  screws = hole(bar.front, at: [[-40, 0], [40, 0]], d: 2.8)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
